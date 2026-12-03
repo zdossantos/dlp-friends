@@ -43,6 +43,7 @@ final readonly class DiscoveryService
             ->whereKeyNot($actorProfile->id)
             ->where('visibility', ProfileVisibility::Visible->value)
             ->whereNotNull('onboarding_completed_at')
+            ->when($actorProfile->is_cast_member && $preferences['cast_members_only'], fn (Builder $query) => $query->where('is_cast_member', true))
             ->whereHas('avatar', fn (Builder $query) => $query->where('is_active', true))
             ->whereHas('user', function (Builder $query) use ($preferences): void {
                 $query

@@ -16,14 +16,12 @@ import UserDataExport from '@/components/UserDataExport.vue';
 import { useTranslations } from '@/composables/useTranslations';
 import { edit } from '@/routes/account';
 import { send } from '@/routes/verification';
+import type { DiscoveryPreferences } from '@/types';
 
 const page = usePage<{
     mustVerifyEmail: boolean;
-    discoveryPreferences: {
-        min_age: number;
-        max_age: number;
-        min_common_interests: number;
-    } | null;
+    discoveryPreferences: DiscoveryPreferences | null;
+    isCastMember: boolean;
 }>();
 const user = computed(() => page.props.auth.user);
 const { t } = useTranslations();
@@ -106,6 +104,7 @@ setLayoutProps({
         <DiscoveryPreferencesForm
             v-if="page.props.discoveryPreferences"
             :preferences="page.props.discoveryPreferences"
+            :is-cast-member="page.props.isCastMember"
         />
         <UserDataExport />
         <DeleteUser />

@@ -53,9 +53,9 @@ ou le passage hors brouillon d'une pull request vers `main`. Une concurrence par
 pull request annule les runs devenus obsolètes. Il exécute les cinq checks
 applicatifs sur le commit proposé.
 
-Le workflow `PR title` revalide aussi le titre après chaque modification de la
-pull request. Ce workflow de métadonnées est en lecture seule, extrait le
-validateur depuis la branche par défaut et n'exécute jamais le code proposé.
+Le workflow `PR title` utilise `pull_request` et revalide aussi le titre après
+chaque modification de la pull request. Sa configuration déclare un jeton en
+lecture seule et exécute le validateur depuis la branche par défaut.
 
 Les six checks indépendants sont :
 

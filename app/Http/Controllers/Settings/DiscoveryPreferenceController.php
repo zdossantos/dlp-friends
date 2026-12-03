@@ -11,12 +11,7 @@ class DiscoveryPreferenceController extends Controller
 {
     public function update(DiscoveryPreferenceUpdateRequest $request): RedirectResponse
     {
-        $preferences = $request->validated();
-        $request->user()->forceFill([
-            'discovery_min_age' => $preferences['min_age'],
-            'discovery_max_age' => $preferences['max_age'],
-            'discovery_min_common_interests' => $preferences['min_common_interests'],
-        ])->save();
+        $request->user()->saveDiscoveryPreferences($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('account.settings.discovery.saved')]);
 

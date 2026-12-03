@@ -7,6 +7,7 @@ use App\Enums\ProfileVisibility;
 use App\Enums\SocialLinksVisibility;
 use App\Enums\SocialNetwork;
 use App\Enums\VisitFrequency;
+use App\Http\Requests\Settings\DiscoveryPreferenceUpdateRequest;
 use App\Models\InterestSetting;
 use App\Rules\SocialNetworkUrl;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -54,6 +55,13 @@ class MemberProfileRequest extends FormRequest
             'social_links.*' => ['required', 'array:network,url'],
             'social_links.*.network' => ['required', 'string', 'distinct', Rule::enum(SocialNetwork::class)],
             'social_links.*.url' => ['required', 'string', 'max:2048', new SocialNetworkUrl],
+            ...($this->routeIs('member-profile.store') ? [
+                'discovery_preferences' => ['sometimes', 'array:min_age,max_age,min_common_interests,cast_members_only'],
+                ...DiscoveryPreferenceUpdateRequest::preferenceRules(
+                    'discovery_preferences.',
+                    $this->has('is_cast_member') ? $this->boolean('is_cast_member') : ($this->user()->profile->is_cast_member ?? false),
+                ),
+            ] : []),
             'interest_ids' => ['present', 'array'],
             'interest_ids.*' => [
                 'integer',
@@ -61,6 +69,12 @@ class MemberProfileRequest extends FormRequest
                 Rule::exists('interests', 'id')->where('is_active', true),
             ],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return DiscoveryPreferenceUpdateRequest::preferenceAttributes('discovery_preferences.');
     }
 
     /** @return list<int> */

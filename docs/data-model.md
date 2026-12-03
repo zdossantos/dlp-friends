@@ -174,12 +174,16 @@ L’absence de personnalisation calcule les deux bornes depuis l’âge courant
 moins/plus cinq ans, limitées à 18–120 ans. L’enregistrement depuis les paramètres
 du compte exige deux entiers ordonnés dans cette plage et les conserve fixes.
 `users.discovery_min_common_interests` vaut zéro par défaut et accepte 0–100.
+`users.discovery_cast_members_only` est un booléen désactivé par défaut ;
+il sélectionne les profils dont `profiles.is_cast_member` est vrai quand le
+membre qui consulte a lui-même déclaré ce statut. Les filtres
+modifiés à la création du profil sont enregistrés avec ce dernier.
 Ces préférences restent privées, sont incluses dans l’export et disparaissent
 avec la ligne du compte à la purge.
 
-`DiscoveryService` combine les deux conditions avant de classer : âge entier
-inclus entre les bornes et nombre d’intérêts actifs sélectionnés sur les deux
-profils au moins égal au minimum. Un minimum impossible renvoie zéro résultat.
+`DiscoveryService` combine les conditions avant de classer : âge entier
+inclus entre les bornes, nombre d’intérêts actifs sélectionnés sur les deux
+profils au moins égal au minimum et statut Cast Member si le filtre est actif. Un minimum impossible renvoie zéro résultat.
 Le filtre s’applique aussi aux administrateurs et aux identifiants de cartes
 transmis par le client ; il ne s’applique pas aux préférences du membre proposé.
 Aucun changement de visibilité réciproque, d’historique des profils passés ou

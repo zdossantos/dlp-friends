@@ -61,17 +61,22 @@ test('group resume catches every missed page and only acknowledges a visible syn
     $page->assertScript('typeof window.finishCatchup', 'function')
         ->assertScript("document.querySelectorAll('[data-message-id]').length", 111);
     $this->assertDatabaseMissing('group_chat_reads', ['group_chat_id' => $chat->id, 'user_id' => $member->id]);
-    $page->back()->assertPresent("@group-conversation-{$chat->id}")->assertScript('location.pathname', '/conversations')->forward();
+    $page->back()->assertScript('location.pathname', '/conversations')->assertNotPresent('#message-content')->forward();
     $page->assertSee('Pendant la veille 205')
         ->assertScript("document.querySelectorAll('[data-message-id]').length", 206)
         ->assertScript("new Set(Array.from(document.querySelectorAll('[data-message-id]'), el => el.dataset.messageId)).size", 206)
         ->assertValue('#message-content', 'Brouillon conservé')
-        // The DOM updates before the read acknowledgement persists Inertia's snapshot.
+        // The history snapshot can be ready before the server acknowledges the read.
         ->assertScript('history.state.page.props.messages.data.length', 206)
         ->assertNoJavaScriptErrors();
-    $page->back()->assertPresent("@group-conversation-{$chat->id}")->assertScript('location.pathname', '/conversations')->forward()
+    retry(50, fn () => $this->assertDatabaseHas('group_chat_reads', [
+        'group_chat_id' => $chat->id,
+        'user_id' => $member->id,
+        'last_read_message_id' => $lastId,
+    ]), 100);
+    $page->back()->assertScript('location.pathname', '/conversations')->assertNotPresent('#message-content')->forward();
+    $page->assertSee('Pendant la veille 205')
         ->assertScript("document.querySelectorAll('[data-message-id]').length", 206)
-        ->assertValue('#message-content', 'Brouillon conservé');
-    $page->assertScript('window.crossPageReplacements', 0);
-    $this->assertDatabaseHas('group_chat_reads', ['group_chat_id' => $chat->id, 'user_id' => $member->id, 'last_read_message_id' => $lastId]);
+        ->assertValue('#message-content', 'Brouillon conservé')
+        ->assertScript('window.crossPageReplacements', 0);
 })->with(['events', 'trips']);

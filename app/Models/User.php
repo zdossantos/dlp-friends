@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -35,6 +36,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int|null $discovery_min_age
  * @property int|null $discovery_max_age
  * @property int $discovery_min_common_interests
+ * @property bool $discovery_cast_members_only
  * @property int $id
  * @property string $email
  * @property string|null $locale
@@ -364,7 +366,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->locale ?? app()->getLocale();
     }
 
-    /** @return array{min_age: int, max_age: int, min_common_interests: int} */
+    /** @return array{min_age: int, max_age: int, min_common_interests: int, cast_members_only: bool} */
     public function discoveryPreferences(): array
     {
         $age = $this->age ?? 18;
@@ -373,7 +375,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'min_age' => $this->discovery_min_age ?? max(18, min(120, $age - 5)),
             'max_age' => $this->discovery_max_age ?? max(18, min(120, $age + 5)),
             'min_common_interests' => $this->discovery_min_common_interests ?? 0,
+            'cast_members_only' => $this->discovery_cast_members_only ?? false,
         ];
+    }
+
+    /** @param array<string, mixed> $preferences */
+    public function saveDiscoveryPreferences(array $preferences): void
+    {
+        $allowed = Arr::only($preferences, ['min_age', 'max_age', 'min_common_interests', 'cast_members_only']);
+
+        $this->forceFill(Arr::prependKeysWith($allowed, 'discovery_'))->save();
     }
 
     /**
@@ -400,6 +411,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'discovery_min_age' => 'integer',
             'discovery_max_age' => 'integer',
             'discovery_min_common_interests' => 'integer',
+            'discovery_cast_members_only' => 'boolean',
             'status' => UserStatus::class,
             'deletion_requested_at' => 'immutable_datetime',
             'last_active_at' => 'datetime',

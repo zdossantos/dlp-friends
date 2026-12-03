@@ -279,12 +279,15 @@ test('participant avatar stack stays within the mobile viewport and opens profil
             })()
             JS, true);
 
-    $page->script('history.back(); true;');
-    $page->assertCount('[data-test="participant-row"]', 4);
-    $page->script('history.back(); true;');
-    $page->assertPresent('[data-test="event-detail"]');
-    $page->script('history.back(); true;');
-    $page->assertPathIs('/events/mine')
+    $page->back()
+        ->assertPathIs("/events/{$event->id}/participants")
+        ->assertPresent('[data-test="participant-list"]')
+        ->assertCount('[data-test="participant-row"]', 4)
+        ->back()
+        ->assertPathIs("/events/{$event->id}")
+        ->assertPresent('[data-test="event-detail"]')
+        ->back()
+        ->assertPathIs('/events/mine')
         ->assertPresent('[data-test="mine-events"]')
         ->assertMissing('[data-test="event-panel"]')
         ->assertNoJavaScriptErrors();

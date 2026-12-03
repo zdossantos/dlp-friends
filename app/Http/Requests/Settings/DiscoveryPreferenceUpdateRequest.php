@@ -14,20 +14,34 @@ class DiscoveryPreferenceUpdateRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
+        return self::preferenceRules(isCastMember: $this->user()->profile->is_cast_member ?? false);
+    }
+
+    /** @return array<string, list<string>> */
+    public static function preferenceRules(string $prefix = '', bool $isCastMember = false): array
+    {
         return [
-            'min_age' => ['required', 'integer', 'between:18,120'],
-            'max_age' => ['required', 'integer', 'between:18,120', 'gte:min_age'],
-            'min_common_interests' => ['required', 'integer', 'between:0,100'],
+            $prefix.'min_age' => [$prefix === '' ? 'required' : 'required_with:'.$prefix.'max_age', 'integer', 'between:18,120'],
+            $prefix.'max_age' => [$prefix === '' ? 'required' : 'required_with:'.$prefix.'min_age', 'integer', 'between:18,120', 'gte:'.$prefix.'min_age'],
+            $prefix.'min_common_interests' => [...($prefix === '' ? [] : ['sometimes']), 'required', 'integer', 'between:0,100'],
+            $prefix.'cast_members_only' => ['sometimes', 'required', 'boolean', ...($isCastMember ? [] : ['declined'])],
         ];
     }
 
     /** @return array<string, string> */
     public function attributes(): array
     {
+        return self::preferenceAttributes();
+    }
+
+    /** @return array<string, string> */
+    public static function preferenceAttributes(string $prefix = ''): array
+    {
         return [
-            'min_age' => __('account.settings.discovery.min_age'),
-            'max_age' => __('account.settings.discovery.max_age'),
-            'min_common_interests' => __('account.settings.discovery.min_common_interests'),
+            $prefix.'min_age' => __('account.settings.discovery.min_age'),
+            $prefix.'max_age' => __('account.settings.discovery.max_age'),
+            $prefix.'min_common_interests' => __('account.settings.discovery.min_common_interests'),
+            $prefix.'cast_members_only' => __('account.settings.discovery.cast_members_only'),
         ];
     }
 }
