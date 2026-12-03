@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.18.0](https://github.com/zdossantos/dlp-friends/compare/v1.17.1...v1.18.0) (2026-12-03)
+
+
+### Features
+
+* **discovery:** ajouter le filtre Cast Members ([#357](https://github.com/zdossantos/dlp-friends/issues/357)) ([565b91c](https://github.com/zdossantos/dlp-friends/commit/565b91cc9d15a7c0db99d16c2ec3e9566eb51d85))
+* **events:** filtrer les événements par date et texte ([#347](https://github.com/zdossantos/dlp-friends/issues/347)) ([867a0d0](https://github.com/zdossantos/dlp-friends/commit/867a0d0f6b79d004a38350dd3d0740d0a4924b7f))
+* **feedback:** recueillir et traiter les retours privés des membres ([#348](https://github.com/zdossantos/dlp-friends/issues/348)) ([9a62a18](https://github.com/zdossantos/dlp-friends/commit/9a62a18a41e7d01ccc6eb3b2b5ea24d82dca6061))
+* ouvrir les contributions et ajouter la page contribuer ([#352](https://github.com/zdossantos/dlp-friends/issues/352)) ([6897259](https://github.com/zdossantos/dlp-friends/commit/689725900432f021f611249bc5b3a646e0aa5681))
+
+
+### Fixes
+
+* arrêter tous les services dédiés à la bêta ([#345](https://github.com/zdossantos/dlp-friends/issues/345)) ([57e12e1](https://github.com/zdossantos/dlp-friends/commit/57e12e1480ae120b44181f90dd3c20b9b4df4e37))
+* **release-notes:** documenter les nouveautés bilingues de la 1.18 ([#358](https://github.com/zdossantos/dlp-friends/issues/358)) ([cebaab7](https://github.com/zdossantos/dlp-friends/commit/cebaab747ba79108ff9ac85ea41a88f0f9687a06))
+
 ## [1.17.1](https://github.com/zdossantos/dlp-friends/compare/v1.17.0...v1.17.1) (2026-10-29)
 
 
