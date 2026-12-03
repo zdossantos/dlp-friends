@@ -243,12 +243,13 @@ tous les rôles avant l’accès privé ; déconnexion et textes publics restent
 
 ## Préférences privées de découverte (issue 271)
 
-Les deux bornes d’âge et le minimum d’univers communs sont enregistrés sur le
-compte et accessibles seulement à leur propriétaire dans ses paramètres et
-son export. Aucune préférence ne figure dans les cartes publiques. Elles sont
+Les deux bornes d’âge, le minimum d’univers communs et le filtre Cast Members
+uniquement sont enregistrés sur le compte. Le propriétaire y accède à la
+création du profil, dans ses paramètres et dans son export. Aucune préférence ne figure dans les cartes publiques. Elles sont
 supprimées avec le compte lors de sa purge. Leur modification requiert un
-membre actif, majeur, vérifié et autorisé ; les exclusions de sécurité et les
-blocages dans les deux sens restent prioritaires sur ces filtres.
+membre actif, majeur, vérifié et autorisé. Le filtre Cast Members peut être activé
+uniquement par les membres qui déclarent ce statut sur leur profil. Les exclusions
+de sécurité et les blocages dans les deux sens restent prioritaires.
 
 ## Confidentialité et conservation des visites (issue 305)
 

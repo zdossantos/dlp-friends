@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PendingVisit } from '@inertiajs/core';
 import { Head, Link, router, setLayoutProps } from '@inertiajs/vue3';
-import { History } from '@lucide/vue';
+import { History, SlidersHorizontal } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SwipeCard from '@/components/discovery/SwipeCard.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -16,6 +16,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemberRealtimeContext } from '@/composables/useMemberRealtimeNotifications';
 import { useTranslations } from '@/composables/useTranslations';
+import { edit as editAccount } from '@/routes/account';
 import { swipe } from '@/routes/discovery';
 import { index as passedProfiles } from '@/routes/discovery/passed';
 import { show as showProfile } from '@/routes/member-profile';
@@ -360,20 +361,39 @@ function retry(): void {
                 <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
                     {{ t('discovery.page.title') }}
                 </h1>
-                <Button
-                    as-child
-                    variant="outline"
-                    size="icon"
-                    class="size-11 shrink-0 rounded-full text-primary"
-                >
-                    <Link
-                        :href="passedProfiles()"
-                        :aria-label="t('discovery.passed.title')"
-                        :title="t('discovery.passed.title')"
+                <div class="flex gap-2">
+                    <Button
+                        as-child
+                        variant="outline"
+                        size="icon"
+                        class="size-11 shrink-0 rounded-full text-primary"
                     >
-                        <History class="size-5" aria-hidden="true" />
-                    </Link>
-                </Button>
+                        <Link
+                            :href="`${editAccount.url()}#discovery-preferences-title`"
+                            :aria-label="t('account.settings.discovery.title')"
+                            :title="t('account.settings.discovery.title')"
+                        >
+                            <SlidersHorizontal
+                                class="size-5"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+                    <Button
+                        as-child
+                        variant="outline"
+                        size="icon"
+                        class="size-11 shrink-0 rounded-full text-primary"
+                    >
+                        <Link
+                            :href="passedProfiles()"
+                            :aria-label="t('discovery.passed.title')"
+                            :title="t('discovery.passed.title')"
+                        >
+                            <History class="size-5" aria-hidden="true" />
+                        </Link>
+                    </Button>
+                </div>
             </div>
             <p class="text-sm leading-5 text-muted-foreground">
                 {{ t('discovery.page.description') }}

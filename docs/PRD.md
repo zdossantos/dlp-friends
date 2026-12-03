@@ -49,8 +49,8 @@ Paris.
 - Un nouveau membre majeur peut créer un compte vérifié, compléter son profil,
   sélectionner ses intérêts et comprendre l’application grâce au tutoriel.
 - Les suggestions favorisent des affinités explicables sans critère
-  géographique ou romantique ; les paramètres permettent de filtrer par âge et
-  minimum d’intérêts communs.
+  géographique ou romantique ; le membre peut filtrer par âge, minimum
+  d’intérêts communs ou statut Cast Member autodéclaré.
 - Deux likes réciproques créent un match et une conversation sans intervention
   manuelle.
 - Les membres d’un match peuvent échanger des messages texte en temps réel.
@@ -115,8 +115,10 @@ Paris.
 ### Découverte et matching
 
 - Les cartes de découverte permettent le like ou le refus.
-- Les paramètres du compte règlent une plage d’âge et un minimum d’univers
-  favoris actifs en commun ; les deux filtres s’appliquent avant le classement.
+- Le membre peut régler ses filtres privés dès la création du profil, puis les
+  modifier via les paramètres accessibles depuis Découvrir. La plage d’âge,
+  le minimum d’univers favoris actifs en commun et l’option Cast Members
+  uniquement se combinent avant le classement.
 - Les administrateurs éligibles apparaissent toujours avant les autres profils,
   y compris lorsque la pile contient déjà des cartes chargées. Dans chaque
   groupe, le classement favorise le nombre d’intérêts actifs communs, puis la
@@ -396,7 +398,7 @@ catalogue public ou réponse intégrée n’est proposé.
 | Majorité, compte actif et contrôle d’accès social                                | **Implémenté**                         | Stockage, middlewares et tests sont présents.                                                                                                                                                                                                                                                                                |
 | Liens de réseaux sociaux facultatifs                                             | **Implémenté**                         | Cinq réseaux, trois liens maximum, visibilité serveur, export et purge, bulles accessibles FR/EN.                                                                                                                                                                                                                            |
 | Profil, avatar obligatoire et intérêts                                           | **Implémenté**                         | Parcours membre et catalogues administrables sont livrés.                                                                                                                                                                                                                                                                    |
-| Filtres personnels des suggestions (issue 271)                                   | **Implémenté**                         | Paramètres du compte, plage d’âge Reka UI −5/+5 ans par défaut, minimum d’univers actifs communs à zéro, validation serveur, export et tests FR/EN.                                                                                                                                                                          |
+| Filtres personnels des suggestions (issue 271)                                   | **Implémenté**                         | Création du profil et paramètres du compte, plage d’âge −5/+5 ans et minimum d’univers actifs communs à zéro par défaut, Cast Members uniquement sur activation, export et tests FR/EN.                                                                                                                                                                          |
 | Découverte, swipes et match réciproque                                           | **Implémenté**                         | Service de classement, historique personnel paginé des profils passés, conversion en like, actions et tests sont présents.                                                                                                                                                                                                   |
 | Conversations, amorces, messages, réactions, saisie, présence et état de lecture | **Implémenté**                         | Trois amorces aléatoires issues d’un catalogue bilingue en base facilitent le premier message. Le stockage, la diffusion privée, les J’aime uniques synchronisés en temps réel, leurs notifications in-app/PWA, l’indicateur de saisie éphémère, la présence confidentielle, la recherche locale et les tests sont présents. |
 | Blocage et déblocage                                                             | **Implémenté**                         | Effet immédiat sur découverte et conversation.                                                                                                                                                                                                                                                                               |
@@ -438,13 +440,19 @@ Les preuves détaillées de cet instantané sont consignées dans
 Décision validée : les paramètres du compte permettent de choisir deux bornes
 inclusives d’âge avec un curseur à deux poignées et un minimum d’univers favoris
 actifs en commun. « Activités communes » désigne ces centres d’intérêt, pas la
-participation aux événements ni l’activité récente. Aucun autre filtre n’est retenu.
+participation aux événements ni l’activité récente.
 
 Sans personnalisation, la plage suit l’âge courant du membre moins cinq et plus
 cinq ans, bornée à 18–120 ans ; le minimum commun vaut zéro. Les bornes choisies
 sont ensuite persistées comme âges absolus. Le minimum commun accepte 0–100,
 indépendamment du nombre de sélections courant : un seuil devenu impossible
-produit simplement une liste vide. Les deux conditions se combinent par ET.
+produit simplement une liste vide. Les conditions se combinent par ET.
+
+Le 3 décembre 2026, l’option « Je souhaite voir uniquement des Cast Members »
+complète ces filtres. Elle est réservée aux membres qui déclarent ce statut
+sur leur profil et reste désactivée par défaut.
+Le parcours initial enregistre les valeurs modifiées. Sans modification de
+la plage d’âge, celle-ci continue de suivre l’âge courant.
 
 Ces préférences privées filtrent uniquement les nouvelles suggestions reçues,
 y compris les cartes précédemment chargées et les administrateurs. Elles ne

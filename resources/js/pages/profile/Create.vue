@@ -11,12 +11,18 @@ import {
 import { useTranslations } from '@/composables/useTranslations';
 import { index as avatarIndex } from '@/routes/admin/avatars';
 import { store } from '@/routes/member-profile';
-import type { AvatarOption, InterestOption, Profile } from '@/types';
+import type {
+    AvatarOption,
+    DiscoveryPreferences,
+    InterestOption,
+    Profile,
+} from '@/types';
 
 const { t } = useTranslations();
 
 defineProps<{
     profile: Profile | null;
+    discoveryPreferences: DiscoveryPreferences | null;
     canManageAvatars: boolean;
     passOptions: Array<{ value: string; label: string }>;
     visitFrequencies: Array<{ value: string; label: string }>;
@@ -57,6 +63,7 @@ defineProps<{
                 </p>
                 <ProfileForm
                     :profile="profile"
+                    :discovery-preferences="discoveryPreferences"
                     :action="store.url()"
                     method="post"
                     :submit-label="t('profile.create.submit')"

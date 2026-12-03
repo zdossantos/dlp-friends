@@ -2,6 +2,7 @@
 import { Form } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Check, Eye, Sparkles } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import DiscoveryPreferenceFields from '@/components/discovery/DiscoveryPreferenceFields.vue';
 import SwipeCard from '@/components/discovery/SwipeCard.vue';
 import InputError from '@/components/InputError.vue';
 import AvatarCarousel from '@/components/profile/AvatarCarousel.vue';
@@ -29,6 +30,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useTranslations } from '@/composables/useTranslations';
 import type {
     AvatarOption,
+    DiscoveryPreferences,
     DiscoveryProfile,
     DisneylandPass,
     InterestOption,
@@ -61,6 +63,7 @@ const props = defineProps<{
     selectedInterestIds: number[];
     interestLimit: number;
     age: number;
+    discoveryPreferences?: DiscoveryPreferences | null;
 }>();
 
 const currentStep = ref(1);
@@ -83,6 +86,32 @@ const socialLinksVisibility = ref<SocialLinksVisibility>(
     props.profile?.social_links_visibility ?? 'matches',
 );
 const interestIds = ref([...props.selectedInterestIds]);
+const discoveryFilters = ref(
+    props.discoveryPreferences ? { ...props.discoveryPreferences } : null,
+);
+
+function changedDiscoveryFilters(): Partial<DiscoveryPreferences> {
+    const initial = props.discoveryPreferences;
+    const filters = discoveryFilters.value;
+
+    if (!initial || !filters) {
+        return {};
+    }
+
+    return {
+        ...(filters.min_age !== initial.min_age ||
+        filters.max_age !== initial.max_age
+            ? { min_age: filters.min_age, max_age: filters.max_age }
+            : {}),
+        ...(filters.min_common_interests !== initial.min_common_interests
+            ? { min_common_interests: filters.min_common_interests }
+            : {}),
+        ...(isCastMember.value &&
+        filters.cast_members_only !== initial.cast_members_only
+            ? { cast_members_only: filters.cast_members_only }
+            : {}),
+    };
+}
 
 const selectedAvatar = computed(
     () => props.avatars.find((avatar) => avatar.id === avatarId.value) ?? null,
@@ -179,8 +208,26 @@ function showInvalidStep(errors: Record<string, string>): void {
         goTo(2);
     } else if (errors.interest_ids || errors.visit_frequency) {
         goTo(3);
-    } else if (errors.visibility) {
+    } else if (
+        errors.visibility ||
+        Object.keys(errors).some((key) =>
+            key.startsWith('discovery_preferences'),
+        )
+    ) {
         goTo(4);
+
+        if (!errors.visibility) {
+            requestAnimationFrame(() => {
+                const filters = document.querySelector<HTMLDetailsElement>(
+                    '#profile-discovery-preferences',
+                );
+
+                if (filters) {
+                    filters.open = true;
+                    filters.querySelector('summary')?.focus();
+                }
+            });
+        }
     }
 }
 </script>
@@ -197,6 +244,9 @@ function showInvalidStep(errors: Record<string, string>): void {
                 is_cast_member: isCastMember,
                 social_links: socialLinks,
                 social_links_visibility: socialLinksVisibility,
+                ...(discoveryFilters
+                    ? { discovery_preferences: changedDiscoveryFilters() }
+                    : {}),
             })
         "
         class="flex h-full min-h-0 flex-col gap-3"
@@ -464,6 +514,29 @@ function showInvalidStep(errors: Record<string, string>): void {
                     {{ t('profile.form.preview_description') }}
                 </p>
             </div>
+
+            <details
+                v-if="discoveryFilters"
+                id="profile-discovery-preferences"
+                :open="isCastMember"
+                class="rounded-2xl border px-4"
+            >
+                <summary class="cursor-pointer py-3 font-semibold">
+                    {{ t('account.settings.discovery.title') }}
+                </summary>
+                <div class="space-y-4 pb-4">
+                    <p class="text-sm text-muted-foreground">
+                        {{ t('account.settings.discovery.onboarding_help') }}
+                    </p>
+                    <DiscoveryPreferenceFields
+                        :model-value="discoveryFilters"
+                        :is-cast-member="isCastMember"
+                        :disabled="processing"
+                        :errors="errors"
+                        error-prefix="discovery_preferences."
+                    />
+                </div>
+            </details>
 
             <div
                 v-if="previewProfile"

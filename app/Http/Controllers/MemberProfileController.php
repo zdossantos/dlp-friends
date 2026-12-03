@@ -32,11 +32,15 @@ class MemberProfileController extends Controller
 
     public function create(Request $request): Response
     {
+        $user = $request->user();
+        $profile = $user->profile;
+
         return Inertia::render('profile/Create', [
-            'profile' => $request->user()->profile,
-            'age' => $request->user()->age,
-            'canManageAvatars' => $request->user()->can('viewAny', Avatar::class),
-            ...$this->formOptions($request->user()->profile),
+            'profile' => $profile,
+            'age' => $user->age,
+            'discoveryPreferences' => $profile?->isComplete() ? null : $user->discoveryPreferences(),
+            'canManageAvatars' => $user->can('viewAny', Avatar::class),
+            ...$this->formOptions($profile),
         ]);
     }
 
@@ -46,12 +50,19 @@ class MemberProfileController extends Controller
         $wasComplete = $currentProfile?->isComplete() ?? false;
         $validated = $request->validated();
         $interestIds = $request->interestIds();
-        unset($validated['interest_ids']);
+        $discoveryPreferences = $validated['discovery_preferences'] ?? [];
+        unset($validated['interest_ids'], $validated['discovery_preferences']);
 
-        $profile = DB::transaction(function () use ($request, $validated, $interestIds, $notifyAdmins): Profile {
+        $profile = DB::transaction(function () use ($request, $validated, $interestIds, $discoveryPreferences, $notifyAdmins): Profile {
             $member = User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $currentProfile = $member->profile;
             $this->lockActiveAvatar((int) $validated['avatar_id']);
+
+            if ($discoveryPreferences !== [] && ! $currentProfile?->isComplete()) {
+                Gate::authorize('updateDiscoveryPreferences', $member);
+                $member->saveDiscoveryPreferences($discoveryPreferences);
+            }
+
             $profileFields = [
                 ...$validated,
                 'onboarding_completed_at' => $currentProfile->onboarding_completed_at ?? now(),

@@ -41,3 +41,10 @@ export type DiscoveryMatch = {
     conversationId: number;
     member: MemberIdentity;
 };
+
+export type DiscoveryPreferences = {
+    min_age: number;
+    max_age: number;
+    min_common_interests: number;
+    cast_members_only: boolean;
+};

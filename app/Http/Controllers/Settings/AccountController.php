@@ -29,6 +29,7 @@ class AccountController extends Controller
         return Inertia::render('settings/Account', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'isCastMember' => $user->profile->is_cast_member ?? false,
             'discoveryPreferences' => $canManageDiscovery ? $user->discoveryPreferences() : null,
         ]);
     }
